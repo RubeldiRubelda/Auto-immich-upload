@@ -44,7 +44,7 @@ public final class MainActivity extends Activity {
         text(root,"AUTO IMMICH",13,ACCENT,true);text(root,"Kamera-Upload",32,FG,true);
         TextView sub=text(root,"DJI · USB / SD → Immich",16,MUTED,false);space(root,24);
         LinearLayout settings=panel();text(settings,"Zielalbum",20,FG,true);
-        text(settings,"Öffentlicher Immich-Freigabelink (HTTPS)",13,MUTED,false);
+        text(settings,"Immich-Freigabelink (HTTPS / lokales HTTP)",13,MUTED,false);
         link=edit(settings,"https://immich.example/s/…",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);
         link.setText(prefs.getString("link",""));
         password=edit(settings,"Passwort (optional)",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
@@ -79,10 +79,12 @@ public final class MainActivity extends Activity {
     }
     private void confirm(){
         final String url=link.getText().toString().trim();
-        try{new ShareTarget(url);}catch(Exception e){Toast.makeText(this,"Bitte gültigen HTTPS-Immich-Freigabelink eingeben.",Toast.LENGTH_LONG).show();return;}
+        final ShareTarget target;
+        try{target=new ShareTarget(url);}catch(IllegalArgumentException e){Toast.makeText(this,e.getMessage()!=null&&e.getMessage().startsWith("HTTP ist")?e.getMessage():"Bitte gültigen Immich-Freigabelink eingeben.",Toast.LENGTH_LONG).show();return;}
         if(folder.isEmpty()){Toast.makeText(this,"Zuerst den DCIM-Ordner auswählen.",Toast.LENGTH_SHORT).show();return;}
         new AlertDialog.Builder(this).setTitle("Öffentlicher Album-Upload")
-            .setMessage("Alle "+(photos.isChecked()?"Videos und Fotos":"Videos")+" im ausgewählten DCIM-Bereich werden an das gewählte öffentliche Album gesendet. Personen mit dem Freigabelink können die Inhalte sehen.")
+            .setMessage("Alle "+(photos.isChecked()?"Videos und Fotos":"Videos")+" im ausgewählten DCIM-Bereich werden an das gewählte öffentliche Album gesendet. Personen mit dem Freigabelink können die Inhalte sehen."+
+                (target.cleartext?"\n\nHTTP ist nicht TLS-verschlüsselt. Starte nur in deinem vertrauenswürdigen LAN oder bei aktivem VPN.":""))
             .setNegativeButton("Abbrechen",null).setPositiveButton("Upload starten",(d,w)->{
                 prefs.edit().putString("link",url).putString("folder",folder).putBoolean("photos",photos.isChecked())
                     .putString("lastError","").putString("status","Upload wird gestartet …").putInt("progress",0).apply();
