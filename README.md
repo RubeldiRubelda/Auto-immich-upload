@@ -7,8 +7,8 @@ Native Android app for bulk-uploading DJI camera footage from an external USB/SD
 1. Download the APK from the latest successful **Android APK** [Actions run](https://github.com/RubeldiRubelda/Auto-immich-upload/actions).
 2. Connect the camera in file transfer / mass-storage mode, or use a USB-C card reader.
 3. In Immich, share an album publicly and enable **Allow uploads**.
-4. Paste the HTTPS album share URL (e.g. `https://photos.example.org/share/your-key`) into the app. Enter its password if required.
-5. Use **DCIM auswählen** in Android's system file picker to select the camera's DCIM folder; selecting a readable storage root containing DCIM also works.
+4. Paste the HTTPS album share URL (e.g. `https://photos.example.org/share/your-key` or `https://photos.example.org/s/custom-slug`) into the app. Enter its password if required.
+5. Use **DCIM auswählen** in Android's system file picker to select the camera's DCIM folder; selecting a readable storage root containing DCIM also works. On Android's external storage provider, a DCIM subfolder is accepted and only that subtree is scanned.
 6. Tap **Bulk-Upload starten** and confirm the destination is public. Keep the camera connected until the transfer completes.
 
 The app recursively scans DCIM for videos; optionally include supported photos. DJI LRF preview files, subtitles and non-media files are not uploaded. Files are streamed in their original format, without creating a temporary copy or converting the video.

@@ -81,7 +81,7 @@ public final class UploadService extends Service {
                 if(stop)break;
                 current=item.name;
                 String identity=hash(item.uri+"|"+item.name+"|"+item.size+"|"+item.modified);
-                String journal=hash(target.api+"|"+target.key+"|"+identity);
+                String journal=hash(target.api+"|"+(target.slug?"slug:":"")+target.key+"|"+identity);
                 if(item.modified>0&&item.size>=0&&history.getBoolean(journal,false)) {
                     skipped++;done++;status("Bereits hochgeladen: "+item.name,0,true);continue;
                 }

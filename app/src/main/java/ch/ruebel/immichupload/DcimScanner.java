@@ -41,7 +41,17 @@ final class DcimScanner {
             if(c==null||!c.moveToFirst()) throw new IOException("DCIM nicht erreichbar. Kamera erneut anschliessen.");
             name=c.getString(0);
         }
-        if(!"DCIM".equalsIgnoreCase(name)) {
+        // A granted external-storage subtree such as DCIM/DJI_001 is valid,
+        // but never attempt to access its parent without a separate grant.
+        boolean insideDcim=false;
+        if ("com.android.externalstorage.documents".equals(tree.getAuthority())) {
+            int volumeSeparator=root.indexOf(':');
+            if(volumeSeparator>=0) {
+                String relative=root.substring(volumeSeparator+1);
+                insideDcim=relative.regionMatches(true,0,"DCIM/",0,5);
+            }
+        }
+        if(!"DCIM".equalsIgnoreCase(name)&&!insideDcim) {
             String dcim=null;
             for(Item item:children(root)) if(MIME_TYPE_DIR.equals(item.mime)&&"DCIM".equalsIgnoreCase(item.name)) {
                 dcim=DocumentsContract.getDocumentId(item.uri); break;

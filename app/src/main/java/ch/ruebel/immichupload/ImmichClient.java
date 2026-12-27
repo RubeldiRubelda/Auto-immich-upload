@@ -17,7 +17,7 @@ final class ImmichClient {
     }
     private final ShareTarget target;
     private final String password;
-    private boolean slug, legacy;
+    private boolean legacy;
     private int major;
     private String cookie="", albumId;
     String albumName="";
@@ -35,7 +35,7 @@ final class ImmichClient {
         if(!cookie.isEmpty())c.setRequestProperty("Cookie",cookie);
         return c;
     }
-    private String url(String path) { return target.url(path,slug,major<3?password:""); }
+    private String url(String path) { return target.url(path,major<3?password:""); }
     private String response(HttpURLConnection c) throws IOException {
         int code=c.getResponseCode();
         if(code<200||code>=300)throw new HttpError(code);
@@ -70,12 +70,7 @@ final class ImmichClient {
         major=version.getInt("major");
         if(major<1)throw new IOException("Immich-Version nicht unterstützt.");
         legacy=major<3;
-        JSONObject share;
-        try { share=loadShare(); }
-        catch(HttpError e) {
-            if(e.code!=401&&e.code!=403&&e.code!=404)throw e;
-            slug=true;cookie="";share=loadShare();
-        }
+        JSONObject share=loadShare();
         if(!share.optBoolean("allowUpload"))throw new IOException("Im öffentlichen Album sind Uploads nicht erlaubt.");
         JSONObject album=share.optJSONObject("album");
         if(album==null)throw new IOException("Der Link muss ein öffentliches Album sein.");

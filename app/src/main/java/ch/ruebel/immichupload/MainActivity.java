@@ -45,7 +45,7 @@ public final class MainActivity extends Activity {
         TextView sub=text(root,"DJI · USB / SD → Immich",16,MUTED,false);space(root,24);
         LinearLayout settings=panel();text(settings,"Zielalbum",20,FG,true);
         text(settings,"Öffentlicher Immich-Freigabelink (HTTPS)",13,MUTED,false);
-        link=edit(settings,"https://immich.example/share/…",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);
+        link=edit(settings,"https://immich.example/s/…",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);
         link.setText(prefs.getString("link",""));
         password=edit(settings,"Passwort (optional)",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
         text(settings,"Das Album muss Uploads erlauben. Das Passwort wird nicht dauerhaft gespeichert.",12,MUTED,false);
@@ -59,7 +59,7 @@ public final class MainActivity extends Activity {
         });
         photos=new CheckBox(this);photos.setText("Auch Fotos hochladen");photos.setTextColor(FG);
         photos.setChecked(prefs.getBoolean("photos",false));storage.addView(photos);
-        text(storage,"Alle Unterordner werden durchsucht. DJI-Vorschaudateien (.LRF) bleiben aus.",12,MUTED,false);
+        text(storage,"Wähle DCIM für alle Videos oder einen DJI-Unterordner für eine Auswahl. DJI-Vorschaudateien (.LRF) bleiben aus.",12,MUTED,false);
         space(root,14);LinearLayout upload=panel();text(upload,"Upload",20,FG,true);
         counter=text(upload,"0 / 0 Dateien",24,ACCENT,true);
         bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(100);upload.addView(bar,new LinearLayout.LayoutParams(-1,dp(12)));
@@ -82,7 +82,7 @@ public final class MainActivity extends Activity {
         try{new ShareTarget(url);}catch(Exception e){Toast.makeText(this,"Bitte gültigen HTTPS-Immich-Freigabelink eingeben.",Toast.LENGTH_LONG).show();return;}
         if(folder.isEmpty()){Toast.makeText(this,"Zuerst den DCIM-Ordner auswählen.",Toast.LENGTH_SHORT).show();return;}
         new AlertDialog.Builder(this).setTitle("Öffentlicher Album-Upload")
-            .setMessage("Alle "+(photos.isChecked()?"Videos und Fotos":"Videos")+" in DCIM werden an das gewählte öffentliche Album gesendet. Personen mit dem Freigabelink können die Inhalte sehen.")
+            .setMessage("Alle "+(photos.isChecked()?"Videos und Fotos":"Videos")+" im ausgewählten DCIM-Bereich werden an das gewählte öffentliche Album gesendet. Personen mit dem Freigabelink können die Inhalte sehen.")
             .setNegativeButton("Abbrechen",null).setPositiveButton("Upload starten",(d,w)->{
                 prefs.edit().putString("link",url).putString("folder",folder).putBoolean("photos",photos.isChecked())
                     .putString("lastError","").putString("status","Upload wird gestartet …").putInt("progress",0).apply();
