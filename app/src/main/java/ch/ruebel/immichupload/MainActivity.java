@@ -97,7 +97,8 @@ public final class MainActivity extends Activity {
         if(request==PICK&&result==RESULT_OK&&data!=null&&data.getData()!=null){
             Uri uri=data.getData();
             try{
-                getContentResolver().takePersistableUriPermission(uri,data.getFlags()&Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                if ((data.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION) == 0) throw new SecurityException("Read permission missing");
+                getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 folder=uri.toString();prefs.edit().putString("folder",folder).apply();source.setText("DCIM gewählt · "+android.provider.DocumentsContract.getTreeDocumentId(uri));
             }catch(SecurityException e){Toast.makeText(this,"Ordnerfreigabe fehlgeschlagen.",Toast.LENGTH_LONG).show();}
         }
